@@ -1,0 +1,233 @@
+
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<meta name="theme-color" content="#101522">
+
+<title>RADAR TIGER AI</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#101522;color:#f5f6fa;font-family:Arial,sans-serif;padding:20px}
+
+header{text-align:center;padding:20px 0}
+
+h1{color:#f5bd45;margin-bottom:5px}
+
+.sub{color:#9ba6b8}
+
+.card{background:#1b2433;border:1px solid #344158;border-radius:15px;padding:18px;margin:14px 0}
+
+.status{color:#65d99b;font-weight:bold}
+
+label{display:block;margin:12px 0 6px}
+
+input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #45536b;background:#101927;color:white;font-size:16px}
+
+button{background:#dba83e;color:#171717;font-weight:bold;border:0;margin-top:12px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.stat{background:#111b2a;padding:14px;border-radius:10px}
+
+.stat strong{display:block;font-size:24px;color:#f5bd45;margin-top:8px}
+
+small{color:#aab4c5}
+
+li{padding:9px;border-bottom:1px solid #344158}
+
+footer{text-align:center;color:#8d99ac;font-size:12px;padding:20px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🐯 RADAR TIGER AI</h1>
+
+<div class="sub">LIVE ENTRY · Painel de observação</div>
+
+<p class="status">● SISTEMA INICIALIZADO</p>
+
+</header>
+
+<div class="card">
+
+<h2>Monitoramento</h2>
+
+<p>Plataforma: <strong>5WIN</strong></p>
+
+<p>Jogo: <strong>Fortune Tiger</strong></p>
+
+<p class="sub">Modo: análise de resultados registrados</p>
+
+</div>
+
+<div class="card">
+
+<h2>Registrar resultado</h2>
+
+<label>Resultado da rodada</label>
+
+<select id="result">
+
+<option value="win">Ganho</option>
+
+<option value="loss">Perda</option>
+
+<option value="neutral">Neutro</option>
+
+</select>
+
+<label>Valor apostado (R$)</label>
+
+<input id="bet" type="number" min="0" step="0.01" placeholder="Ex.: 1">
+
+<label>Retorno recebido (R$)</label>
+
+<input id="paid" type="number" min="0" step="0.01" placeholder="Ex.: 0">
+
+<button onclick="register()">Registrar rodada</button>
+
+</div>
+
+<div class="card">
+
+<h2>Estatísticas observadas</h2>
+
+<div class="stats">
+
+<div class="stat">Rodadas<strong id="total">0</strong></div>
+
+<div class="stat">Ganhos<strong id="wins">0</strong></div>
+
+<div class="stat">Perdas<strong id="losses">0</strong></div>
+
+<div class="stat">Saldo registrado<strong id="balance">R$ 0,00</strong></div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Histórico</h2>
+
+<ul id="history"><li>Nenhuma rodada registrada.</li></ul>
+
+<button onclick="clearHistory()">Limpar histórico</button>
+
+</div>
+
+<div class="card">
+
+<h2>Leitura do radar</h2>
+
+<p id="reading">Aguardando registros para iniciar a análise estatística.</p>
+
+<small>As estatísticas descrevem somente os dados registrados. Não preveem resultados futuros.</small>
+
+</div>
+
+<footer>RADAR TIGER AI · Versão inicial 1.0</footer>
+
+<script>
+
+let records=JSON.parse(localStorage.getItem("tigerRecords")||"[]");
+
+function money(v){
+
+return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+}
+
+function register(){
+
+const bet=Number(document.getElementById("bet").value);
+
+const paid=Number(document.getElementById("paid").value);
+
+const result=document.getElementById("result").value;
+
+if(!Number.isFinite(bet)||!Number.isFinite(paid)||bet<0||paid<0){
+
+alert("Informe valores válidos.");return;
+
+}
+
+records.unshift({bet,paid,result,time:new Date().toLocaleString("pt-BR")});
+
+localStorage.setItem("tigerRecords",JSON.stringify(records));
+
+document.getElementById("bet").value="";
+
+document.getElementById("paid").value="";
+
+render();
+
+}
+
+function clearHistory(){
+
+if(confirm("Apagar todo o histórico?")){
+
+records=[];
+
+localStorage.setItem("tigerRecords","[]");
+
+render();
+
+}
+
+}
+
+function render(){
+
+const wins=records.filter(r=>r.result==="win").length;
+
+const losses=records.filter(r=>r.result==="loss").length;
+
+const balance=records.reduce((s,r)=>s+r.paid-r.bet,0);
+
+document.getElementById("total").textContent=records.length;
+
+document.getElementById("wins").textContent=wins;
+
+document.getElementById("losses").textContent=losses;
+
+document.getElementById("balance").textContent=money(balance);
+
+document.getElementById("history").innerHTML=records.length?
+
+records.slice(0,30).map(r=>`<li>${r.time} · ${r.result==="win"?"Ganho":r.result==="loss"?"Perda":"Neutro"} · Aposta ${money(r.bet)} · Retorno ${money(r.paid)}</li>`).join("")
+
+:"<li>Nenhuma rodada registrada.</li>";
+
+document.getElementById("reading").textContent=records.length?
+
+`${records.length} rodadas registradas. Saldo acumulado: ${money(balance)}. Frequência observada de ganhos: ${((wins/records.length)*100).toFixed(1)}%.`
+
+:"Aguardando registros para iniciar a análise estatística.";
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
